@@ -118,7 +118,7 @@ def _plain_preview(c, pw, ph, order, ink):
     c.setFillColor(ink)
     c.setFont("Times-Bold", _fit(order["house_number"], "Times-Bold", 100, 30, pw - 14 * mm))
     c.drawCentredString(pw / 2, ph * 0.46, order["house_number"])
-    street = order["street_name"].upper()
+    street = order["street_name"]
     c.setFont("Times-Bold", _fit(street, "Times-Bold", 24, 8, pw - 14 * mm))
     c.drawCentredString(pw / 2, ph * 0.25, street)
 

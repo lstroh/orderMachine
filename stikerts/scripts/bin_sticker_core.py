@@ -28,7 +28,7 @@ from reportlab.lib.units import mm
 from reportlab.lib.colors import HexColor, white
 from reportlab.pdfgen import canvas
 from reportlab.lib.utils import ImageReader
-from reportlab.pdfbase.pdfmetrics import stringWidth
+from reportlab.pdfbase.pdfmetrics import stringWidth, getAscentDescent
 from PIL import Image
 import os
 import math
@@ -382,14 +382,24 @@ def fit_font_size(text, font, max_size, min_size, max_width, step=0.5):
     return round(size, 1)
 
 
-# Adobe AFM CapHeight values, used to centre house-number/street-name
-# text against its actual ink height rather than the font's full
-# ascent+descent box (which reserves space for descenders that digit
-# strings and .upper()'d street names never use, pulling a
-# getAscentDescent-based centre too low). Standard published values, not
-# derived per-size -- correct at any card size.
+# Adobe AFM CapHeight values, used to centre house numbers against their
+# actual ink height. Digits have no descenders, so the full ascent+descent
+# box would sit them too low. Street names keep the buyer's own casing and
+# are centred with centered_text_baseline(), which includes descenders.
+# Standard published values, not derived per-size -- correct at any card size.
 TIMES_BOLD_CAP_HEIGHT_RATIO = 0.676
 HELVETICA_BOLD_CAP_HEIGHT_RATIO = 0.718
+
+
+def centered_text_baseline(center_y, font, size):
+    """Baseline that centres the font's ascent and descent on center_y.
+
+    center_y is in reportlab units (the same points `mm` multiplies to).
+    Descent is negative, so a g or y stays inside the box the caller
+    centred instead of hanging below a cap-height baseline.
+    """
+    asc, desc = getAscentDescent(font, size)
+    return center_y - (asc + desc) / 2.0 * (25.4 / 72.0) * mm
 
 
 def draw_curved_text(c, text, cx, baseline, font, size, color,

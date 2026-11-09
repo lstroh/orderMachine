@@ -58,6 +58,7 @@ from bin_sticker_core import (
     draw_paw_icon,
     draw_center_flourish,
     fit_font_size as _fit_font_size,
+    centered_text_baseline,
     draw_curved_text as _draw_curved_text,
     TIMES_BOLD_CAP_HEIGHT_RATIO,
     HELVETICA_BOLD_CAP_HEIGHT_RATIO,
@@ -204,6 +205,9 @@ P25_FLOURISH2_Y_FRAC = _p25_frac(660)         # line below street name
 # getAscentDescent's "descent" still reserves space for one anyway (part
 # of the font's full metrics box, not specific to the glyphs actually
 # used), which pulls the calculated centre down toward the baseline more
+# than cap-height centring does. Street names now keep the buyer's own
+# casing, descenders included, so the street line uses
+# centered_text_baseline() rather than cap height.
 P25_STREET_CENTER_Y = P02_CARD_H * (P25_FLOURISH1_Y_FRAC + P25_FLOURISH2_Y_FRAC) / 2
 
 P25_NUMBER_SIZE = 90          # pt, Times-Bold -- matches measured ~21.2mm cap height.
@@ -427,7 +431,7 @@ def _style_p02_house_banner(c, ox, oy, order):
     c.setFont("Helvetica-Bold", number_size)
     c.drawCentredString(cx, oy + number_baseline, order["house_number"])
 
-    street_text = order["street_name"].upper()
+    street_text = order["street_name"]
     # MAX size raised 19 -> 22pt (Aug 2026): real print showed short street
     # names ("RYE", "MILL LANE") pinned at the old 19pt ceiling with the
     # ribbon's width budget barely touched -- the ceiling, not the width,
@@ -435,8 +439,7 @@ def _style_p02_house_banner(c, ox, oy, order):
     # text height was using ~13.3mm of the ribbon's ~16.7mm interior
     # height, so 22pt leaves ~1mm total clearance (was ~3.3mm at 19pt).
     street_size = _fit_font_size(street_text, "Helvetica-Bold", 22, 8, P02_STREET_MAX_WIDTH)
-    cap_height = street_size * HELVETICA_BOLD_CAP_HEIGHT_RATIO
-    street_baseline = P02_STREET_CENTER_Y - cap_height / 2 * (25.4 / 72) * mm
+    street_baseline = centered_text_baseline(P02_STREET_CENTER_Y, "Helvetica-Bold", street_size)
     _draw_curved_text(
         c, street_text, cx, oy + street_baseline, "Helvetica-Bold", street_size, accent_hex,
         ox + P02_ICON_X_LEFT, P02_ICON_SCALE, _p02_banner_mid_px, P02_BANNER_CURVE_COEFFS,
@@ -479,10 +482,9 @@ def _style_p25_landscape_flourish(c, ox, oy, order):
 
     draw_center_flourish(c, cx, oy + h * P25_FLOURISH1_Y_FRAC, P25_FLOURISH1_ICON, P25_FLOURISH_WIDTH)
 
-    street_text = order["street_name"].upper()
+    street_text = order["street_name"]
     street_size = _fit_font_size(street_text, "Times-Bold", 50, 16, P25_STREET_MAX_WIDTH)
-    cap_height = street_size * TIMES_BOLD_CAP_HEIGHT_RATIO
-    street_baseline = P25_STREET_CENTER_Y - cap_height / 2 * (25.4 / 72) * mm
+    street_baseline = centered_text_baseline(P25_STREET_CENTER_Y, "Times-Bold", street_size)
     c.setFont("Times-Bold", street_size)
     c.drawCentredString(cx, oy + street_baseline, street_text)
 
@@ -523,10 +525,14 @@ def _style_p25b_landscape_flourish(c, ox, oy, order):
 
     draw_center_flourish(c, cx, oy + h * P25B_FLOURISH_Y_FRAC, P25B_FLOURISH_ICON, P25B_FLOURISH_WIDTH)
 
-    street_text = order["street_name"].upper()
+    street_text = order["street_name"]
     street_size = _fit_font_size(street_text, "Times-Bold", 50, 16, P25B_STREET_MAX_WIDTH)
+    caps_baseline = h * P25B_STREET_BASELINE_FRAC
+    cap_height = street_size * TIMES_BOLD_CAP_HEIGHT_RATIO
+    street_center = caps_baseline + cap_height / 2 * (25.4 / 72) * mm
+    street_baseline = centered_text_baseline(street_center, "Times-Bold", street_size)
     c.setFont("Times-Bold", street_size)
-    c.drawCentredString(cx, oy + h * P25B_STREET_BASELINE_FRAC, street_text)
+    c.drawCentredString(cx, oy + street_baseline, street_text)
 
 
 # ---------------------------------------------------------------------------
@@ -668,7 +674,7 @@ def _style_p27_landscape_house(c, ox, oy, order):
         c.setFont("Helvetica-Bold", 44)
         c.drawCentredString(cx, oy + P02_CARD_H * 0.45, order["house_number"])
         c.setFont("Helvetica-Bold", 14)
-        c.drawCentredString(cx, oy + P02_CARD_H * 0.25, order["street_name"].upper())
+        c.drawCentredString(cx, oy + P02_CARD_H * 0.25, order["street_name"])
         _draw_border(c, ox, oy, order, "single", w=P02_CARD_W, h=P02_CARD_H, pad=P27_PAD)
         return
 
@@ -680,11 +686,10 @@ def _style_p27_landscape_house(c, ox, oy, order):
     c.setFont("Helvetica-Bold", number_size)
     c.drawCentredString(cx, oy + number_baseline, order["house_number"])
 
-    street_text = order["street_name"].upper()
+    street_text = order["street_name"]
     street_size = _fit_font_size(street_text, "Helvetica-Bold",
                                   P27_STREET_MAX_SIZE, P27_STREET_MIN_SIZE, P27_STREET_MAX_WIDTH)
-    cap_height = street_size * HELVETICA_BOLD_CAP_HEIGHT_RATIO
-    street_baseline = P27_STREET_CENTER_Y - cap_height / 2 * (25.4 / 72) * mm
+    street_baseline = centered_text_baseline(P27_STREET_CENTER_Y, "Helvetica-Bold", street_size)
     c.setFillColor(HexColor(accent_hex))
     c.setFont("Helvetica-Bold", street_size)
     c.drawCentredString(cx, oy + street_baseline, street_text)
@@ -1032,7 +1037,7 @@ def _style_p06_wreath(c, ox, oy, order):
         c.setFont("Times-Bold", 44)
         c.drawCentredString(cx, oy + P02_CARD_H * 0.52, order["house_number"])
         c.setFont("Times-Bold", 14)
-        c.drawCentredString(cx, oy + P02_CARD_H * 0.32, order["street_name"].upper())
+        c.drawCentredString(cx, oy + P02_CARD_H * 0.32, order["street_name"])
         _draw_border(c, ox, oy, order, "single", w=P02_CARD_W, h=P02_CARD_H)
         return
 
@@ -1044,11 +1049,10 @@ def _style_p06_wreath(c, ox, oy, order):
     c.setFont("Times-Bold", number_size)
     c.drawCentredString(cx, oy + number_baseline, order["house_number"])
 
-    street_text = order["street_name"].upper()
+    street_text = order["street_name"]
     street_size = _fit_font_size(street_text, "Times-Bold",
                                   P06_STREET_MAX_SIZE, P06_STREET_MIN_SIZE, P06_STREET_MAX_WIDTH)
-    cap_height = street_size * TIMES_BOLD_CAP_HEIGHT_RATIO
-    street_baseline = P06_STREET_CENTER_Y - cap_height / 2 * (25.4 / 72) * mm
+    street_baseline = centered_text_baseline(P06_STREET_CENTER_Y, "Times-Bold", street_size)
     c.setFillColor(HexColor(accent_hex))
     c.setFont("Times-Bold", street_size)
     c.drawCentredString(cx, oy + street_baseline, street_text)
@@ -1405,7 +1409,7 @@ def _style_p15_heart_wreath(c, ox, oy, order):
         c.setFont("Times-Bold", 44)
         c.drawCentredString(cx, oy + P02_CARD_H * 0.52, order["house_number"])
         c.setFont("Times-Bold", 14)
-        c.drawCentredString(cx, oy + P02_CARD_H * 0.32, order["street_name"].upper())
+        c.drawCentredString(cx, oy + P02_CARD_H * 0.32, order["street_name"])
         _draw_border(c, ox, oy, order, "single", w=P02_CARD_W, h=P02_CARD_H)
         return
 
@@ -1418,12 +1422,11 @@ def _style_p15_heart_wreath(c, ox, oy, order):
     c.setFont("Times-Bold", number_size)
     c.drawCentredString(cx, oy + number_baseline, order["house_number"])
 
-    street_text = order["street_name"].upper()
+    street_text = order["street_name"]
     street_size = _fit_font_size(street_text, "Times-Bold",
                                   P15_HEART_STREET_MAX_SIZE, P15_HEART_STREET_MIN_SIZE,
                                   P15_HEART_STREET_MAX_WIDTH)
-    cap_height = street_size * TIMES_BOLD_CAP_HEIGHT_RATIO
-    street_baseline = P15_HEART_STREET_CENTER_Y - cap_height / 2 * (25.4 / 72) * mm
+    street_baseline = centered_text_baseline(P15_HEART_STREET_CENTER_Y, "Times-Bold", street_size)
     c.setFillColor(HexColor(accent_hex))
     c.setFont("Times-Bold", street_size)
     c.drawCentredString(cx, oy + street_baseline, street_text)
@@ -1549,7 +1552,7 @@ def _style_p28_arrow_wreath(c, ox, oy, order):
         c.setFont("Times-Bold", 44)
         c.drawCentredString(cx, oy + P02_CARD_H * 0.52, order["house_number"])
         c.setFont("Times-Bold", 14)
-        c.drawCentredString(cx, oy + P02_CARD_H * 0.32, order["street_name"].upper())
+        c.drawCentredString(cx, oy + P02_CARD_H * 0.32, order["street_name"])
         _draw_border(c, ox, oy, order, "single", w=P02_CARD_W, h=P02_CARD_H)
         return
 
@@ -1562,12 +1565,11 @@ def _style_p28_arrow_wreath(c, ox, oy, order):
     c.setFont("Times-Bold", number_size)
     c.drawCentredString(cx, oy + number_baseline, order["house_number"])
 
-    street_text = order["street_name"].upper()
+    street_text = order["street_name"]
     street_size = _fit_font_size(street_text, "Times-Bold",
                                   P28_ARROW_STREET_MAX_SIZE, P28_ARROW_STREET_MIN_SIZE,
                                   P28_ARROW_STREET_MAX_WIDTH)
-    cap_height = street_size * TIMES_BOLD_CAP_HEIGHT_RATIO
-    street_baseline = P28_ARROW_STREET_CENTER_Y - cap_height / 2 * (25.4 / 72) * mm
+    street_baseline = centered_text_baseline(P28_ARROW_STREET_CENTER_Y, "Times-Bold", street_size)
     c.setFillColor(HexColor(accent_hex))
     c.setFont("Times-Bold", street_size)
     c.drawCentredString(cx, oy + street_baseline, street_text)
@@ -1686,7 +1688,7 @@ def _style_p31_olive_wreath(c, ox, oy, order):
         c.setFont("Times-Bold", 44)
         c.drawCentredString(cx, oy + P02_CARD_H * 0.52, order["house_number"])
         c.setFont("Times-Bold", 14)
-        c.drawCentredString(cx, oy + P02_CARD_H * 0.32, order["street_name"].upper())
+        c.drawCentredString(cx, oy + P02_CARD_H * 0.32, order["street_name"])
         _draw_border(c, ox, oy, order, "single", w=P02_CARD_W, h=P02_CARD_H)
         return
 
@@ -1699,12 +1701,11 @@ def _style_p31_olive_wreath(c, ox, oy, order):
     c.setFont("Times-Bold", number_size)
     c.drawCentredString(cx, oy + number_baseline, order["house_number"])
 
-    street_text = order["street_name"].upper()
+    street_text = order["street_name"]
     street_size = _fit_font_size(street_text, "Times-Bold",
                                   P31_OLIVE_STREET_MAX_SIZE, P31_OLIVE_STREET_MIN_SIZE,
                                   P31_OLIVE_STREET_MAX_WIDTH)
-    cap_height = street_size * TIMES_BOLD_CAP_HEIGHT_RATIO
-    street_baseline = P31_OLIVE_STREET_CENTER_Y - cap_height / 2 * (25.4 / 72) * mm
+    street_baseline = centered_text_baseline(P31_OLIVE_STREET_CENTER_Y, "Times-Bold", street_size)
     c.setFillColor(HexColor(accent_hex))
     c.setFont("Times-Bold", street_size)
     c.drawCentredString(cx, oy + street_baseline, street_text)
@@ -2449,7 +2450,7 @@ def _style_cat_family_playing2(c, ox, oy, order):
 
 # ---------------------------------------------------------------------------
 # P09a -- '64 Oakley Close' borderless minimal: bold number, thin underline
-# rule sized to match the street name's own width, street name in caps
+# rule sized to match the street name's own width, street name as typed
 # below it. No icon, no border -- deliberately, per the idea board entry
 # (this is the borderless counterpart to style #2 "minimal", which is the
 # same composition plus a border). DRAFT, not yet a catalogued product --
@@ -2521,7 +2522,7 @@ P09A_UNDERLINE_WEIGHT = 1.0  # pt -- judgment call, see note above (not a litera
 
 def _style_p09a_borderless(c, ox, oy, order):
     """24. P09a -- borderless minimal: bold house number, thin underline
-    rule sized to the street name's own width, street name in caps below
+    rule sized to the street name's own width, street name as typed below
     it. No icon, no border. LANDSCAPE (140x100mm, reuses P02_CARD_W/H) --
     this specific orientation was an explicit user choice for the mockup
     (source pinned size was ~150x110mm, itself ambiguous vs. a portrait
@@ -2541,11 +2542,10 @@ def _style_p09a_borderless(c, ox, oy, order):
     c.setFont("Helvetica-Bold", number_size)
     c.drawCentredString(cx, oy + number_baseline, order["house_number"])
 
-    street_text = order["street_name"].upper()
+    street_text = order["street_name"]
     street_size = _fit_font_size(street_text, "Helvetica-Bold",
                                   P09A_STREET_MAX_SIZE, P09A_STREET_MIN_SIZE, P09A_STREET_MAX_WIDTH)
-    cap_height2 = street_size * HELVETICA_BOLD_CAP_HEIGHT_RATIO
-    street_baseline = P09A_STREET_CENTER_Y - cap_height2 / 2 * (25.4 / 72) * mm
+    street_baseline = centered_text_baseline(P09A_STREET_CENTER_Y, "Helvetica-Bold", street_size)
     c.setFont("Helvetica-Bold", street_size)
     c.drawCentredString(cx, oy + street_baseline, street_text)
 
@@ -2724,15 +2724,8 @@ def _style_p21_paw_trail(c, ox, oy, order):
     c.setFont("Helvetica-Bold", number_size)
     c.drawCentredString(ox + P21_NUMBER_CENTER_X, oy + number_baseline, order["house_number"])
 
-    # NOTE: street_text here is NOT .upper()'d, unlike every other style in
-    # this file -- P21 displays street names in their original case. That
-    # means it CAN contain real lowercase descenders (g/y/p/j/q), so the
-    # cap-height fix applied everywhere else in this audit is NOT safe here
-    # -- cap-height assumes no descender ink, which would be wrong for e.g.
-    # "Grove" or "Ye Olde". Left on the original ascent/descent centring
-    # deliberately, not an oversight. If this field is later forced to
-    # .upper() (for consistency with the rest of the file), switch it to
-    # the same TIMES/HELVETICA_BOLD_CAP_HEIGHT_RATIO pattern at that point.
+    # Street name keeps the buyer's casing. Ascent/descent centring leaves
+    # room for a g or y, same as the other styles.
     street_text = order["street_name"]
     street_size = _fit_font_size(street_text, "Helvetica-Bold",
                                   P21_STREET_MAX_SIZE, P21_STREET_MIN_SIZE, P21_STREET_MAX_WIDTH)
