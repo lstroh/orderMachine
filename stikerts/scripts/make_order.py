@@ -53,17 +53,17 @@ BRAND = {"brand_name": "Doorstep Studio", "handle": "doorstepstudiouk",
 # listed 4 times with "wrap": False on 3 of them (one wrap per customer).
 # Add "video_url": None to an entry to leave the QR code off its wrap.
 ORDERS = [
-    {"order_number": "test0711", "house_number": "30",
-     "street_name": "oak street", "style": "p09a_borderless",
+    {"order_number": "026-1512242-8176354", "house_number": "16",
+     "street_name": "Irwell Grove", "style": "cat_family_1",
      "accent": "black", "paper": "white", "quantity": 4},
-    {"order_number": "test0711", "house_number": "30",
-     "street_name": "oak street", "style": "p09a_borderless",
+    {"order_number": "026-1512242-8176354", "house_number": "16",
+     "street_name": "Irwell Grove", "style": "cat_family_2",
      "accent": "black", "wrap": False},
-    {"order_number": "test0711", "house_number": "30",
-     "street_name": "oak street", "style": "p09a_borderless",
+    {"order_number": "026-1512242-8176354", "house_number": "16",
+     "street_name": "Irwell Grove", "style": "cat_family_playing1",
      "accent": "black", "wrap": False},
-    {"order_number": "test0711", "house_number": "30",
-     "street_name": "oak street", "style": "p09a_borderless",
+    {"order_number": "026-1512242-8176354", "house_number": "16",
+     "street_name": "Irwell Grove", "style": "cat_family_playing2",
      "accent": "black", "wrap": False},
 ]
 

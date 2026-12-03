@@ -4,10 +4,11 @@ description: >-
   Build a Doorstep Studio bin-sticker order with the embedded-font scripts in
   stikerts/scripts: write ORDERS, ORDERS_MEDIUM, or ORDERS_LARGE in make_order.py
   and run it so sticker sheets and one personal wrap or sleeve per pack are
-  produced, with Arial, Times New Roman, and Courier New embedded. After the
-  run, report every warning and issue the script printed. Use when the user
-  asks to make a sticker order, fill ORDERS, run make_order.py, or produce
-  Affinity-safe PDFs. This is the only order skill for current work.
+  produced, with Arial, Times New Roman, and Courier New embedded. Cat Family
+  and Dog Family are each one pack of four scenes. After the run, report every
+  warning and issue the script printed. Use when the user asks to make a sticker order, fill
+  ORDERS, run make_order.py, or produce Affinity-safe PDFs. This is the only
+  order skill for current work.
 disable-model-invocation: true
 ---
 
@@ -21,9 +22,9 @@ Do not run `stikerts/Ideas 27 07/Generation/` for an order. That folder still ha
 
 ## What to collect
 
-One pack is one design. Ask for anything missing. Do not guess a house number, street, buyer name, eBay design name, or size.
+One pack is one design. Cat Family and Dog Family are the exception: each pack is four scenes, written from one set of details. Ask for anything missing. Do not guess a house number, street, buyer name, design name, or size.
 
-The user gives the **eBay design name**, not the script key. Look it up below and write the `style` key into the order list. Match ignoring case, and treat `-`, `–`, and `—` as the same. A name may include its D-number (`D24 Modern Minimal`) or not (`Modern Minimal`). If the name is not in this table, stop and ask. Do not invent a key.
+The user gives the **design name**, not the script key. Look it up below and write the `style` key into the order list. Match ignoring case, and treat `-`, `–`, and `—` as the same. A name may include its D-number (`D24 Modern Minimal`) or not (`Modern Minimal`). If the name is not in this table, stop and ask. Do not invent a key.
 
 | eBay design name | D-number | `style` key |
 |---|---|---|
@@ -40,8 +41,38 @@ The user gives the **eBay design name**, not the script key. Look it up below an
 | Olive Branch Wreath | D23 | `p31_olive_wreath` |
 | Laurel Wreath – Number Only | D20 | `p30_laurel_numbers` |
 | Paw Prints | D25 | `p21_paw_trail` |
+| Cat Family | D14–D17 | four scenes; see below |
+| Dog Family | D10–D13 | four scenes; see below |
 
-These are the 13 designs on the eBay listing (Oct 2026). Animal-family styles are not in this list.
+The first 13 rows are the eBay listing (Oct 2026). Duck family styles are not in this list. Cat Family and Dog Family are each a four-scene set.
+
+## Cat Family and Dog Family
+
+Each name is one pack. **Cat Family** also accepts `cat` and `cat sticker`. **Dog Family** also accepts `dog` and `dog sticker`. One D-number on its own (`D10` through `D17`) is not a design name. Stop and ask whether they want the whole set for that animal.
+
+Collect the same fields as any other pack. Do not ask which scene. Write four sticker slots, in the order in that animal's table, using the house number, street, and other details they gave once.
+
+Cat Family:
+
+| Scene | D-number | `style` key |
+|---|---|---|
+| Adult cat and kitten, walking | D14 | `cat_family_1` |
+| Adult cat and kitten, close beside | D15 | `cat_family_2` |
+| Kittens playing, calm | D16 | `cat_family_playing1` |
+| Kittens playing, energetic | D17 | `cat_family_playing2` |
+
+Dog Family:
+
+| Scene | D-number | `style` key |
+|---|---|---|
+| Adult dog and puppy, walking | D10 | `dog_family_1` |
+| Adult dog and puppy, close beside | D11 | `dog_family_2` |
+| Puppies playing, calm | D12 | `dog_family_playing1` |
+| Puppies playing, energetic | D13 | `dog_family_playing2` |
+
+The first slot is the wrap or sleeve and carries `"quantity": 4`. The other three slots are the same order fields with `"wrap": False` and the next style key. One pack, one wrap or sleeve. The four scenes share the address on purpose. A small pack also writes one `wrap_<house>_<street>_cricut.png`. A medium pack has a sleeve and no PNG.
+
+Size is `small` or `medium`. Small fills one sheet (4 stickers). Medium fills two sheets (2 stickers each). A large cover does not draw the scenes. If they ask for large, ask them to pick small or medium.
 
 | Field | Required | Notes |
 |---|---|---|
@@ -49,12 +80,12 @@ These are the 13 designs on the eBay listing (Oct 2026). Animal-family styles ar
 | `order_number` | yes | Folder name under `G:\My Drive\orders\`. Letters, digits, spaces, hyphens, or underscores. One folder per number. Put it on every slot, including `"wrap": False`. |
 | `house_number` | yes | e.g. `"36"` |
 | `street_name` | yes | e.g. `"Grove Street"` |
-| eBay design name | yes | A name from the table above. Write the mapped `style` key, not the eBay name. Large covers do not draw the design. |
+| design name | yes | A name from the table above. Write the mapped `style` key, not the design name. Cat Family and Dog Family write the four scene keys in their section. Large covers do not draw the design. |
 | `buyer_name` | small: no. Medium and large: yes | First name. When set, the wrap, sleeve, or cover prints "Thank you, {name}!". On a small wrap, leave it out and the line is "Thank you!". A blank name is the same as leaving it out. Do not invent one. |
 | `accent` | fixed | Always `"black"`. Do not ask. `p25_landscape_flourish` and `p25b_landscape_flourish` are already black and ignore this key. |
 | `paper` | no | `"white"` (default) or `"kraft"`. Ink colours on the wrap, sleeve, or cover only. |
 | `care_line` | no | Wrap, sleeve, or cover only. Default is already in the script. |
-| `quantity` | no | Printed as "Your set of …". Small default **4**. Medium default **2**. Set it on the wrap entry. |
+| `quantity` | no | Printed as "Your set of …". Small default **4**. Medium default **2**. Cat Family and Dog Family are **4** on small and medium. Set it on the wrap or sleeve entry. |
 | Cricut | fixed | Set `CRICUT = True` on every run. Do not ask. Each small wrap then also writes `wrap_<house>_<street>_cricut.png`. Medium sleeves and large covers are not cut, so they still have no PNG. |
 
 `BRAND` at the top of `make_order.py` (`brand_name`, `handle`, `logo_style`) applies to every wrap, sleeve, and cover. Leave it unless the user asks to change it. `logo_style` `"both"` is the chosen design. `handle` is `doorstepstudiouk`.
@@ -99,7 +130,28 @@ ORDERS_MEDIUM = [
 ]
 ```
 
-A large cover goes in `ORDERS_LARGE`. One entry per customer. This writes the cover sheet only.
+A Cat Family small pack goes in `ORDERS`. Scene 1 is the wrap:
+
+```python
+ORDERS = [
+    {"order_number": "12-34567-89012", "house_number": "36",
+     "street_name": "Grove Street", "style": "cat_family_1",
+     "accent": "black", "buyer_name": "Priya", "paper": "white", "quantity": 4},
+    {"order_number": "12-34567-89012", "house_number": "36",
+     "street_name": "Grove Street", "style": "cat_family_2",
+     "accent": "black", "wrap": False},
+    {"order_number": "12-34567-89012", "house_number": "36",
+     "street_name": "Grove Street", "style": "cat_family_playing1",
+     "accent": "black", "wrap": False},
+    {"order_number": "12-34567-89012", "house_number": "36",
+     "street_name": "Grove Street", "style": "cat_family_playing2",
+     "accent": "black", "wrap": False},
+]
+```
+
+A Cat Family or Dog Family medium pack goes in `ORDERS_MEDIUM`. Same four slots, using that animal's style keys. Scene 1 is the sleeve. `"quantity": 4`. For Dog Family the keys are `dog_family_1`, `dog_family_2`, `dog_family_playing1`, `dog_family_playing2`.
+
+A large cover goes in `ORDERS_LARGE`. One entry per customer. This writes the cover sheet only. Cat Family and Dog Family are not large orders.
 
 ```python
 ORDERS_LARGE = [
@@ -110,7 +162,7 @@ ORDERS_LARGE = [
 
 Set `CRICUT = True` before running, including when the order is medium or large only. Packs are filled 4 stickers per small sheet and 2 stickers per medium sheet, in list order.
 
-Two wraps, sleeves, or covers with the same house number and street share one filename and the second overwrites the first. Say so before running. If several designs share one address, the user must know only the last wrap for that address will remain.
+Two wraps, sleeves, or covers with the same house number and street share one filename and the second overwrites the first. Say so before running. If several designs share one address, the user must know only the last wrap for that address will remain. The four scenes of one Cat Family or Dog Family pack do not count as several designs.
 
 ## Run
 
