@@ -201,7 +201,9 @@ def _bottom_flap(c, order, theme):
     else:
         tx = -half_w + QR_EDGE_MM * mm
     tw = half_w - 12 * mm - tx
-    lines = [("Helvetica-Bold", 10, f"Thank you, {order['buyer_name']}!"), None]
+    name = str(order.get("buyer_name") or "").strip()
+    thanks = f"Thank you, {name}!" if name else "Thank you!"
+    lines = [("Helvetica-Bold", 10, thanks), None]
     lines += [("Helvetica", 8.5, l) for l in simpleSplit(care, "Helvetica", 8.5, tw)]
     if url:
         lines += [None, ("Helvetica-Bold", 8.5, "Need a hand putting them on?"),

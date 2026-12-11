@@ -179,7 +179,9 @@ def render_sheet(order, out_path):
             raise AssertionError("QR quiet zone overlaps the divider or text")
         _qr(c, qx, qtop - q, q, url)
     care = order.get("care_line", "Laminated to stand up to rain, sun and bin-day knocks.")
-    lines = [("Helvetica-Bold", 13, f"Thank you, {order['buyer_name']}!"), None]
+    name = str(order.get("buyer_name") or "").strip()
+    thanks = f"Thank you, {name}!" if name else "Thank you!"
+    lines = [("Helvetica-Bold", 13, thanks), None]
     lines += [("Helvetica", 10, l) for l in simpleSplit(care, "Helvetica", 10, 180 * mm - tx)]
     if url:
         lines += [None, ("Helvetica-Bold", 10, "Need a hand putting it on?"),
